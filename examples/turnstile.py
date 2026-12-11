@@ -1,0 +1,30 @@
+"""Solve Cloudflare Turnstile with solver.uno.
+
+    export SOLVER_UNO_KEY=uno_test_...   # a sandbox key is free
+    python examples/turnstile.py
+
+Docs: https://solver.uno/en/captcha/turnstile
+"""
+
+import json
+import os
+import sys
+
+import solveruno
+from solveruno.tasks import Turnstile
+
+if not os.environ.get("SOLVER_UNO_KEY", "").strip():
+    sys.exit("Set SOLVER_UNO_KEY first, for example: export SOLVER_UNO_KEY=uno_test_...")
+
+task = Turnstile(
+    website_url="https://example.com/login",
+    website_key="0x4AAAAAAAXXXXXXXXXXXXXX",
+)
+
+try:
+    result = solveruno.Client().solve(task)
+except solveruno.SolverUnoError as err:
+    sys.exit(f"solve failed: {err}")
+
+print(f"task {result.id} is {result.status}")
+print(json.dumps(result.solution.raw if result.solution else {}, indent=2))
